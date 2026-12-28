@@ -545,6 +545,26 @@ POST https://adstransparency.google.com/anji/_/rpc/SearchService/SearchCreatives
 
 ---
 
+## Optional follow-up for an existing report — preview links
+
+Only when the user asks for video links or preview destinations **after** extraction, join a supplied preview export locally. Leave the main dataset and its limitations intact. No extra Actor call is part of the standard pipeline.
+
+Use a JSON array with `advertiserId`, `creativeId`, `landingPageSource`, `landingPageUrl` and `youtubeVideoUrl`. One compatible source is [KioskLabs Google Ads Transparency Scraper](https://apify.com/kiosklabs/google-ads-transparency-scraper), a paid Actor maintained by this follow-up's contributor. If no export exists, offer the following manual Apify example only after explaining cost. Check current pricing. At USD 1.50 per thousand ads the base charge for 20 is USD 0.03. Keep landing analysis off. Do not assume Porter MCP supports this Actor.
+
+```json
+{"domains":["hubspot.com"],"region":"US","resultType":"ads","maxAdsPerTarget":20,"includeCreativeDetails":true,"analyzeLandingPage":false,"downloadMedia":false,"onlyNewAds":false}
+```
+
+Use the report's domain and region. Independently capped samples may overlap only partially. From this skill's directory run the following with local file paths in a fresh scratch directory.
+
+```bash
+python3 scripts/preview_links.py "$REPORT" "$PREVIEWS" > "$SCRATCH/preview-links.json"
+```
+
+Return the separate file in the original ad order. Report matched rows and rows with usable links separately. Both IDs must match. A matched row can have empty lists. Only `creative_preview` qualifies as destination evidence. Domain fallbacks, displayed URLs and missing matches prove nothing about the final page. Never visit returned links automatically.
+
+---
+
 # NEXT — Analysis layer
 
 **Not specified.** Stop after writing the dataset and hand it over.
